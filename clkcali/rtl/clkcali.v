@@ -12,8 +12,7 @@ module clkcali(
     output reg signed [15:0] inter_1,       // 
     output reg signed [15:0] inter_2,       // 
     output reg signed [5:0]  mv_mul_f,      // 
-    output reg signed [8:0]  mv_mul_p,      // 
-    output reg              filter_out_valid
+    output reg signed [8:0]  mv_mul_p       // 
 );
 
 reg[15:0]   d_in_delay0;
@@ -37,18 +36,6 @@ reg[1:0]    psel;
 // wire signed[9:0] lift;           // 
 reg[2:0]    td_in;
  reg signed[15:0] inter_1_div;        // 
-reg[5:0]    filter_out_d1;
-reg[5:0]    filter_out_d2;
-
-wire[5:0]   f_max;
-wire[5:0]   f_min;
-wire        f_all_diff;
-
-assign f_max = (filter_out >= filter_out_d1) ? ((filter_out >= filter_out_d2) ? filter_out : filter_out_d2)
-                                          : ((filter_out_d1 >= filter_out_d2) ? filter_out_d1 : filter_out_d2);
-assign f_min = (filter_out <= filter_out_d1) ? ((filter_out <= filter_out_d2) ? filter_out : filter_out_d2)
-                                          : ((filter_out_d1 <= filter_out_d2) ? filter_out_d1 : filter_out_d2);
-assign f_all_diff = (filter_out != filter_out_d1) && (filter_out != filter_out_d2) && (filter_out_d1 != filter_out_d2);
 
 //-------------------------- judge -----------------------------
 always@(posedge clk or negedge rst_n) begin
@@ -213,19 +200,6 @@ always@* begin      //thermo decoder
 end
 
 assign out_thermo_reverse = ~out_thermo;
-
-always@(posedge clk or negedge rst_n) begin
-    if(~rst_n) begin
-        filter_out_d1    <= 'b0;
-        filter_out_d2    <= 'b0;
-        filter_out_valid <= 1'b0;
-    end
-    else begin
-        filter_out_d1    <= filter_out;
-        filter_out_d2    <= filter_out_d1;
-        filter_out_valid <= ((f_max - f_min) == 6'd2) && f_all_diff;
-    end
-end
 
 //-----------------------------------------------------------
 endmodule
