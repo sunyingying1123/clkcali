@@ -1,4 +1,7 @@
-module clkcali(
+module clkcali#(
+    parameter       WINDOW_SIZE = 256,
+    parameter       MV_DEPTH = 3
+)(
     input           clk,
     input           rst_n,
     input[15:0]     d_in,       // data7 edge7 data6 edge6 ... ...
@@ -12,7 +15,8 @@ module clkcali(
     output reg signed [15:0] inter_1,       // 
     output reg signed [15:0] inter_2,       // 
     output reg signed [5:0]  mv_mul_f,      // 
-    output reg signed [8:0]  mv_mul_p       // 
+    output reg signed [8:0]  mv_mul_p,       // 
+    output valid
 );
 
 reg[15:0]   d_in_delay0;
@@ -35,7 +39,8 @@ reg[1:0]    psel;
 // reg signed[15:0] inter_2;        // 
 // wire signed[9:0] lift;           // 
 reg[2:0]    td_in;
- reg signed[15:0] inter_1_div;        // 
+reg signed[15:0] inter_1_div;        // 
+wire [2:0] mv_prefilter_out;   //
 
 //-------------------------- judge -----------------------------
 always@(posedge clk or negedge rst_n) begin
@@ -102,6 +107,15 @@ always@(posedge clk or negedge rst_n) begin
         mv <= vote_1 + vote_2;
     end
 end
+
+mv_prefilter#(
+    .MV_DEPTH(MV_DEPTH)
+)u_mv_prefilter(
+    .clk (clk),
+    .rst_n (rst_n),
+    .mv_in (mv),
+    .mv_prefilter_out (mv_prefilter_out)
+);
 //-----------------------------------------------------------
 
 //--------------------- filter ------------------------------
@@ -118,10 +132,10 @@ end
 
 always@* begin
     case(fsel)
-        2'b00: mv_mul_f = mv;       //*1
-        2'b01: mv_mul_f = mv <<< 1; //*2
-        2'b10: mv_mul_f = mv <<< 2; //*4
-        2'b11: mv_mul_f = mv <<< 3; //*8
+        2'b00: mv_mul_f = mv_prefilter_out;       //*1
+        2'b01: mv_mul_f = mv_prefilter_out <<< 1; //*2
+        2'b10: mv_mul_f = mv_prefilter_out <<< 2; //*4
+        2'b11: mv_mul_f = mv_prefilter_out <<< 3; //*8
     endcase
 end
 always@(posedge clk or negedge rst_n) begin
@@ -135,10 +149,10 @@ end
 
 always@* begin
     case(psel)
-        2'b00: mv_mul_p = mv <<< 3; //*8
-        2'b01: mv_mul_p = mv <<< 4; //*16
-        2'b10: mv_mul_p = mv <<< 5; //*32
-        2'b11: mv_mul_p = mv <<< 6; //*64
+        2'b00: mv_mul_p = mv_prefilter_out <<< 3; //*8
+        2'b01: mv_mul_p = mv_prefilter_out <<< 4; //*16
+        2'b10: mv_mul_p = mv_prefilter_out <<< 5; //*32
+        2'b11: mv_mul_p = mv_prefilter_out <<< 6; //*64
     endcase
 end
 
@@ -200,6 +214,15 @@ always@* begin      //thermo decoder
 end
 
 assign out_thermo_reverse = ~out_thermo;
+
+window #(
+    .WINDOW_SIZE(WINDOW_SIZE)
+) u_window(
+    .clk (clk),
+    .rst_n (rst_n),
+    .data_in (filter_out),
+    .out_valid(valid)
+);
 
 //-----------------------------------------------------------
 endmodule
