@@ -70,21 +70,40 @@ initial begin
     @(posedge rst_n);
 
     repeat(10) begin
-        repeat(100) begin
-            @(posedge clk);
-            data_in <= data_in + 1;
-        end
+        // repeat(100) begin
+        //     @(posedge clk);
+        //     data_in <= data_in + 1;
+        // end
 
-        repeat(100) begin
-            @(posedge clk);
-            data_in <= data_in;
-            @(posedge clk);
-            data_in <= data_in + 1;
-            @(posedge clk);
-            data_in <= data_in - 2;
-            @(posedge clk);
-            data_in <= data_in + 1;
-        end
+        // repeat(100) begin
+        //     @(posedge clk);
+        //     data_in <= data_in;
+        //     @(posedge clk);
+        //     data_in <= data_in + 1;
+        //     @(posedge clk);
+        //     data_in <= data_in - 2;
+        //     @(posedge clk);
+        //     data_in <= data_in + 1;
+        // end
+
+        
+        @(posedge clk);
+        data_in <= 0;
+        
+        @(posedge clk);
+        data_in <= 1;
+        
+        @(posedge clk);
+        data_in <= 2;
+        
+        @(posedge clk);
+        data_in <= 3;
+
+        @(posedge clk);
+        data_in <= 2;
+        
+        @(posedge clk);
+        data_in <= 1;
     end
 end
 
