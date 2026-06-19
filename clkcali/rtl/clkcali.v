@@ -40,7 +40,7 @@ reg[1:0]    psel;
 // wire signed[9:0] lift;           // 
 reg[2:0]    td_in;
 reg signed[15:0] inter_1_div;        // 
-wire [2:0] mv_prefilter_out;   //
+wire signed [2:0] mv_prefilter_out;   //
 
 //-------------------------- judge -----------------------------
 always@(posedge clk or negedge rst_n) begin

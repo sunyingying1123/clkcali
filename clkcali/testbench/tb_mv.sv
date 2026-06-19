@@ -101,9 +101,32 @@ initial begin
 
         @(posedge clk);
         data_in <= 2;
-        
+
         @(posedge clk);
         data_in <= 1;
+
+        
+        @(posedge clk);
+        data_in <= -3;
+        
+        @(posedge clk);
+        data_in <= 0;
+
+        @(posedge clk);
+        data_in <= -2;
+        
+        @(posedge clk);
+        data_in <= -1;
+
+        
+        @(posedge clk);
+        data_in <= -1;
+        
+        @(posedge clk);
+        data_in <= -2;
+        
+        @(posedge clk);
+        data_in <= -3;
     end
 end
 

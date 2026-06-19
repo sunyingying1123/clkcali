@@ -5,7 +5,7 @@ module mv_prefilter#(
     input           rst_n,
     input [2:0]     mv_in,
 
-    output [2:0]    mv_prefilter_out
+    output signed [2:0]    mv_prefilter_out
 );
 integer i;
 reg [2:0] mv_reg [0:MV_DEPTH-1]; 
@@ -20,7 +20,7 @@ always @(posedge clk or negedge rst_n) begin
         end
     end else begin
         for (i = MV_DEPTH-1; i > 0; i = i - 1) begin
-            mv_reg[i] <= mv_reg[i-1]; // 将历史符号向后移动
+            mv_reg[i] <= mv_reg[i-1]; // 将历史输入向后移动
         end
         mv_reg[0] <= mv_in; // 将当前输入写入寄存器
     end
